@@ -3,7 +3,7 @@ const Geolib = require('geolib');
 const GetJSON = require('get-json');
 const Emoji = require('node-emoji');
 
-const Token = '<token_here>'
+const Token = 'REDACTED_TELEGRAM_TOKEN'
 const app = new Telegraf(Token);
 
 app.command('start', (ctx) => {
