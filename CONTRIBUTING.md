@@ -10,7 +10,7 @@ Thanks for your interest in improving valenbisiBOT! 🚲
 
 ## Development setup
 
-You need Node.js 22+ and [pnpm](https://pnpm.io). Create your own test bot with [@BotFather](https://t.me/BotFather). Never use the production bot's token.
+You need Node.js 22+ and [pnpm](https://pnpm.io). Create your own test bot with [@BotFather](https://t.me/BotFather). Never use the production bot's token. The production bot receives updates by webhook, so its token can't be used for local long polling anyway.
 
 ```sh
 pnpm install

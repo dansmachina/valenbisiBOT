@@ -43,11 +43,11 @@ git clone https://github.com/dansmachina/valenbisiBOT.git
 cd valenbisiBOT
 pnpm install
 
-cp .env.example .env   # then put your token in .env
-pnpm dev               # loads .env and starts the bot
+cp .env.example .env   # then put a test bot's token in .env
+pnpm dev               # loads .env and starts the bot with long polling
 ```
 
-In production, set the environment variables with your host's secret manager and run `pnpm start`.
+Use a separate test bot for local development. Telegram can't deliver updates by webhook and long polling at the same time, so a bot whose webhook points at the Worker can't also be polled locally.
 
 ### Configuration
 
@@ -55,16 +55,39 @@ In production, set the environment variables with your host's secret manager and
 | --- | --- | --- |
 | `TELEGRAM_TOKEN` | Yes | Bot token from [@BotFather]. Keep it secret — anyone with it controls your bot. |
 
-The bot uses long polling, so it needs no public URL or open ports. It just needs to stay running.
+`pnpm dev` and `pnpm start` use long polling, so they need no public URL or open ports.
+
+## Deploying to Cloudflare Workers
+
+The production bot runs on [Cloudflare Workers] (the free plan is enough). Telegram sends each update to `POST /telegram` on the Worker, with a secret header the Worker checks. The setup is in `cloudflare.config.ts` and is deployed with the [`cf` CLI][cf].
+
+One-time setup:
+
+```sh
+cf auth login
+cp .env.secrets.example .env.secrets    # production token + a random webhook secret
+pnpm worker:deploy --secrets-file .env.secrets
+pnpm telegram:setup https://valenbisibot.<your-subdomain>.workers.dev
+```
+
+`worker:deploy` prints the Worker's URL. `telegram:setup` points the bot's webhook at it and sets the command menu. Secrets stay on the Worker between deploys, so later releases only need `pnpm worker:deploy`.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm worker:deploy` | Build and deploy a new version of the Worker |
+| `pnpm telegram:setup --status` | Show the webhook URL, pending updates and the last delivery error |
+| `pnpm telegram:setup --delete` | Remove the webhook, for example to go back to long polling |
+| `cf workers secrets update <NAME> --worker valenbisibot` | Change one secret |
+| `cf observability tail --worker valenbisibot` | Stream the Worker's logs |
 
 ## How it works
 
 1. The user sends a location, and the bot asks: take a bike or leave one?
 2. The bot reads Valenbisi's official [GBFS] feeds. Station details are cached for 1 hour and live availability for 30 seconds. If a refresh fails, data up to 10 minutes old is used, with a warning.
 3. Stations that are out of service, closed for renting/returning, or have no bikes/docks are skipped. The rest are sorted by straight-line distance, and the nearest 3 are shown. If no station is within 10 km, the user is told the bot only works in València.
-4. The user's coordinates travel inside the message buttons, so the bot stays stateless.
+4. The user's coordinates travel inside the message buttons, so the bot stays stateless and runs the same on Node (long polling) and on Workers (webhook).
 
-The code is split into small modules in `src/`: data (`gbfs.js`), distance maths (`geo.js`), rules (`stations.js`), button data (`callback.js`), text (`messages.js`), and Telegram wiring (`bot.js`). The tests in `test/` run offline with `pnpm test`. Built with [grammY].
+The code is split into small modules in `src/`: data (`gbfs.js`), distance maths (`geo.js`), rules (`stations.js`), button data (`callback.js`), text (`messages.js`), Telegram wiring (`bot.js`), and the two entry points: `main.js` (Node, long polling) and `worker.js` (Cloudflare Workers, webhook). The tests in `test/` run offline with `pnpm test`. Built with [grammY].
 
 ## Contributing
 
@@ -93,4 +116,6 @@ This is an independent, unofficial project. It isn't affiliated with or endorsed
 [Corepack]: https://nodejs.org/api/corepack.html
 [@BotFather]: https://t.me/BotFather
 [grammY]: https://grammy.dev
+[Cloudflare Workers]: https://developers.cloudflare.com/workers/
+[cf]: https://developers.cloudflare.com/cf/
 [awesome-comunitat-valenciana]: https://github.com/GeiserX/awesome-comunitat-valenciana
