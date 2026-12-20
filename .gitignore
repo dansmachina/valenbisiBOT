@@ -15,3 +15,6 @@ pnpm-debug.log*
 .DS_Store
 .idea/
 .vscode/
+
+# Private design notes (not published)
+/docs/

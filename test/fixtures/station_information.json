@@ -1,0 +1,120 @@
+{
+ "last_updated": 1797796900,
+ "ttl": 300,
+ "version": "2.3",
+ "data": {
+  "stations": [
+   {
+    "station_id": "501",
+    "name": "",
+    "lat": 39.4699075,
+    "lon": -0.3762881,
+    "address": "",
+    "capacity": 0,
+    "_is_bonus": false,
+    "_has_overflow": false
+   },
+   {
+    "station_id": "15",
+    "name": "_RIBERA",
+    "lat": 39.469056,
+    "lon": -0.375728,
+    "address": "Ribera - Plaza Ayuntamiento",
+    "rental_methods": [
+     "creditcard"
+    ],
+    "capacity": 34,
+    "_is_bonus": false,
+    "_has_overflow": false
+   },
+   {
+    "station_id": "40",
+    "name": "_CALLE_BARCAS_FRENTE _TEATRO_PRINCIPAL",
+    "lat": 39.470434,
+    "lon": -0.374915,
+    "address": "Barcas, 11",
+    "rental_methods": [
+     "creditcard"
+    ],
+    "capacity": 26,
+    "_is_bonus": false,
+    "_has_overflow": false
+   },
+   {
+    "station_id": "11",
+    "name": "_PZA_AYTO_CON_CALLE_COTANDA",
+    "lat": 39.471154,
+    "lon": -0.376875,
+    "address": "Plaza Ayuntamiento - Cotanda",
+    "rental_methods": [
+     "creditcard"
+    ],
+    "capacity": 27,
+    "_is_bonus": false,
+    "_has_overflow": false
+   },
+   {
+    "station_id": "17",
+    "name": "_ESTACION RENFE I",
+    "lat": 39.467436,
+    "lon": -0.37735,
+    "address": "Xátiva - Bailén (Estación del Norte)",
+    "rental_methods": [
+     "creditcard"
+    ],
+    "capacity": 30,
+    "_is_bonus": false,
+    "_has_overflow": false
+   },
+   {
+    "station_id": "12",
+    "name": "_CALLE_SALVA",
+    "lat": 39.471935,
+    "lon": -0.374101,
+    "address": "Calle Salvá - Calle Poeta Querol (Antigua ubicación MINYANA)",
+    "rental_methods": [
+     "creditcard"
+    ],
+    "capacity": 20,
+    "_is_bonus": false,
+    "_has_overflow": false
+   },
+   {
+    "station_id": "148",
+    "name": "_XÀTIVA_PLAZA_DE_TOROS",
+    "lat": 39.467113,
+    "lon": -0.375469,
+    "address": "C/Xàtiva 30-32",
+    "rental_methods": [
+     "creditcard"
+    ],
+    "capacity": 35,
+    "_is_bonus": false,
+    "_has_overflow": false
+   },
+   {
+    "station_id": "14",
+    "name": "_BARÓN CARCER",
+    "lat": 39.468935,
+    "lon": -0.379815,
+    "address": "Huesca - Barón de Cárcer",
+    "rental_methods": [
+     "creditcard"
+    ],
+    "capacity": 20,
+    "_is_bonus": false,
+    "_has_overflow": false
+   },
+   {
+    "station_id": "150",
+    "name": "_DR. MANUEL CANDELA",
+    "lat": 39.467689,
+    "lon": -0.3507,
+    "address": "Manuel Candela - Rodriguez de Cepeda",
+    "capacity": 0,
+    "_is_bonus": false,
+    "_has_overflow": false
+   }
+  ]
+ }
+}
