@@ -1,0 +1,29 @@
+name: Bug report
+description: Something isn't working as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **don't** include your exact location or any bot tokens.
+        For security issues, use [private vulnerability reporting](https://github.com/dansmachina/valenbisiBOT/security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Send /start
+        2. Send a location near …
+        3. …
+  - type: input
+    id: when
+    attributes:
+      label: When did it happen?
+      description: Approximate date and time. Station data changes constantly.
