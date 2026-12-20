@@ -10,7 +10,7 @@ Thanks for your interest in improving valenbisiBOT! 🚲
 
 ## Development setup
 
-You need Node.js 20+ and [pnpm](https://pnpm.io). Create your own test bot with [@BotFather](https://t.me/BotFather). Never use the production bot's token.
+You need Node.js 22+ and [pnpm](https://pnpm.io). Create your own test bot with [@BotFather](https://t.me/BotFather). Never use the production bot's token.
 
 ```sh
 pnpm install
@@ -22,7 +22,7 @@ pnpm dev
 
 1. Fork the repo and create a branch from `master`.
 2. Keep changes focused. One topic per pull request.
-3. Make sure `pnpm check` passes.
+3. Add or update tests, and make sure `pnpm test` passes. Tests never use the network.
 4. Use clear commit messages, ideally following [Conventional Commits](https://www.conventionalcommits.org) (`fix: …`, `feat: …`, `docs: …`).
 5. Never commit secrets. `.env` is git-ignored for a reason.
 

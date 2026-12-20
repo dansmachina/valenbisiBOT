@@ -9,10 +9,12 @@ An unofficial [Telegram] bot that finds the nearest [Valenbisi] station — Val�
 
 ## Features
 
-- 📍 **Nearest station** — send your location and get the closest station with its address, status, free bikes and free docks, plus a map pin.
-- 🔁 **Smart fallback** — if the nearest station has no bikes (or no free docks), the bot suggests the nearest one that does.
-- ⚡ **Live data** — station availability comes from the [CityBikes API] on every request.
-- 🔒 **Privacy-friendly** — no database, no accounts, and your location is never stored or logged.
+- 🚲 **Take or leave a bike.** Send your location, choose what you want to do, and get the 3 nearest stations that can actually serve you: with bikes to take, or free docks to leave one.
+- 📏 **Distance and walking time** for each station, plus 🟢/🟡 availability at a glance.
+- 📍 **Map pin** for any station, with a link to open it in your maps app.
+- 🔄 **One-tap refresh**, and switching between "take" and "leave" without sending your location again.
+- ⚡ **Live official data** from Valenbisi's [GBFS] feed, published by JCDecaux.
+- 🔒 **Privacy-friendly.** No database, no accounts, and your location is never stored or logged.
 
 ## Usage
 
@@ -20,9 +22,9 @@ Open the bot in Telegram and:
 
 | Action | What it does |
 | --- | --- |
-| `/start` | Shows a short welcome message |
-| Send a 📎 **Location** | Replies with the nearest station and a map pin |
-| `/acerca_de` | About the bot |
+| Send a 📍 **location** | Asks whether you want to take or leave a bike, then lists the 3 nearest suitable stations |
+| `/start`, `/ayuda` | How to use the bot |
+| `/acerca_de` | About the bot and its data |
 
 The bot replies in Spanish.
 
@@ -30,7 +32,7 @@ The bot replies in Spanish.
 
 ### Requirements
 
-- [Node.js] 20 or newer
+- [Node.js] 22 or newer
 - [pnpm] (the version is pinned in `package.json`; with [Corepack] run `corepack enable`)
 - A Telegram bot token from [@BotFather]
 
@@ -57,12 +59,12 @@ The bot uses long polling, so it needs no public URL or open ports. It just need
 
 ## How it works
 
-1. The user sends a location.
-2. The bot downloads the current list of Valenbisi stations from the [CityBikes API].
-3. Stations are sorted by distance ([Geolib]), and the closest one is returned.
-4. If it can't rent (no bikes) or return (no docks), the closest station that can is suggested as well.
+1. The user sends a location, and the bot asks: take a bike or leave one?
+2. The bot reads Valenbisi's official [GBFS] feeds. Station details are cached for 1 hour and live availability for 30 seconds. If a refresh fails, data up to 10 minutes old is used, with a warning.
+3. Stations that are out of service, closed for renting/returning, or have no bikes/docks are skipped. The rest are sorted by straight-line distance, and the nearest 3 are shown. If no station is within 10 km, the user is told the bot only works in València.
+4. The user's coordinates travel inside the message buttons, so the bot stays stateless.
 
-Built with [Telegraf].
+The code is split into small modules in `src/`: data (`gbfs.js`), distance maths (`geo.js`), rules (`stations.js`), button data (`callback.js`), text (`messages.js`), and Telegram wiring (`bot.js`). The tests in `test/` run offline with `pnpm test`. Built with [grammY].
 
 ## Contributing
 
@@ -70,7 +72,8 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Acknowledgements
 
-- Station data is provided by [CityBikes], an open bike-sharing data project.
+- Station data © JCDecaux/Valenbisi, published as [GBFS] under the [JCDecaux Open Licence](https://developer.jcdecaux.com/files/Open-Licence-fr.pdf).
+- Earlier versions used the [CityBikes] API. Thanks to that open bike-sharing data project.
 - Listed in [awesome-comunitat-valenciana], a list of open-source software for the Comunitat Valenciana.
 
 ## Disclaimer
@@ -84,11 +87,10 @@ This is an independent, unofficial project. It isn't affiliated with or endorsed
 [Telegram]: https://telegram.org
 [Valenbisi]: https://www.valenbisi.es
 [CityBikes]: https://citybik.es
-[CityBikes API]: https://api.citybik.es/v2/
+[GBFS]: https://gbfs.org
 [Node.js]: https://nodejs.org
 [pnpm]: https://pnpm.io
 [Corepack]: https://nodejs.org/api/corepack.html
 [@BotFather]: https://t.me/BotFather
-[Telegraf]: https://telegraf.js.org
-[Geolib]: https://github.com/manuelbieh/geolib
+[grammY]: https://grammy.dev
 [awesome-comunitat-valenciana]: https://github.com/GeiserX/awesome-comunitat-valenciana
