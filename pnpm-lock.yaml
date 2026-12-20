@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       geolib:
-        specifier: ^3.3.14
-        version: 3.3.14
+        specifier: ^4.0.2
+        version: 4.0.2
       telegraf:
         specifier: ^4.16.3
         version: 4.16.3
@@ -223,8 +223,8 @@ packages:
     resolution: {integrity: sha512-i/2XbnSz/uxRCU6+NdVJgKWDTM427+MqYbkQzD321DuCQJUqOuJKIA0IM2+W2xtYHdKOmZ4dR6fExsd4SXL+WQ==}
     engines: {node: '>=6'}
 
-  geolib@3.3.14:
-    resolution: {integrity: sha512-uQ1772h3OjhWvL/HhSRZTMjBKIKoc4wFksLDqzqOkuG/2TgBbTwFamU0Disx3sNFk/BOweHyhKoVaYDuLIpsxQ==}
+  geolib@4.0.2:
+    resolution: {integrity: sha512-QvBQvSO03XO8TV+/Dk6UOgAolqZlXDOs2ebvLg6Qd6WDulbpdcutjYLXo90GzUjF2rr7NAZMENk+MAKHjShoVw==}
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -290,7 +290,7 @@ snapshots:
 
   event-target-shim@5.0.1: {}
 
-  geolib@3.3.14: {}
+  geolib@4.0.2: {}
 
   mri@1.2.0: {}
 

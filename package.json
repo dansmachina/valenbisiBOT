@@ -18,7 +18,7 @@
     "url": "https://github.com/dansmachina/valenbisiBOT"
   },
   "dependencies": {
-    "geolib": "^3.3.14",
+    "geolib": "^4.0.2",
     "telegraf": "^4.16.3"
   },
   "engines": {
