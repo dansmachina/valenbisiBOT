@@ -7,9 +7,11 @@ export default defineConfig({
         name: 'valenbisibot',
         compatibilityDate: '2026-12-16',
         entrypoint,
-        // Telegram calls https://valenbisibot.<subdomain>.workers.dev/telegram
-        workersDev: true,
-        // Version/preview URLs would expose extra copies of the webhook endpoint.
+        // Telegram calls https://valenbisibot.dansmachina.com/telegram
+        domains: ['valenbisibot.dansmachina.com'],
+        // One public address only: no workers.dev URL, and no version/preview
+        // URLs (they would expose extra copies of the webhook endpoint).
+        workersDev: false,
         previewUrls: false,
         // Logs contain no user data: the bot never logs IDs, names or locations.
         observability: { enabled: true },

@@ -67,10 +67,10 @@ One-time setup:
 cf auth login
 cp .env.secrets.example .env.secrets    # production token + a random webhook secret
 pnpm worker:deploy --secrets-file .env.secrets
-pnpm telegram:setup https://valenbisibot.<your-subdomain>.workers.dev
+pnpm telegram:setup https://<your Worker's domain>
 ```
 
-`worker:deploy` prints the Worker's URL. `telegram:setup` points the bot's webhook at it and sets the command menu. Secrets stay on the Worker between deploys, so later releases only need `pnpm worker:deploy`.
+`worker:deploy` prints the Worker's URL. The production bot uses a custom domain set in `cloudflare.config.ts` (`domains`); for your own deployment, change it, or remove it and set `workersDev: true` to use a `workers.dev` address. `telegram:setup` points the bot's webhook at it and sets the command menu. Secrets stay on the Worker between deploys, so later releases only need `pnpm worker:deploy`.
 
 | Command | What it does |
 | --- | --- |
