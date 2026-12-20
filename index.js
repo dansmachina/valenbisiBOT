@@ -1,125 +1,85 @@
 const { Telegraf } = require('telegraf');
 const Geolib = require('geolib');
-const GetJSON = require('get-json');
-const Emoji = require('node-emoji');
+
+const STATIONS_URL = 'https://api.citybik.es/v2/networks/valenbisi?fields=stations';
+const FETCH_TIMEOUT_MS = 10000;
 
 const app = new Telegraf(process.env.TELEGRAM_TOKEN);
 
+async function fetchStations() {
+    const res = await fetch(STATIONS_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    if (!res.ok) {
+        throw new Error(`CityBikes API responded with HTTP ${res.status}`);
+    }
+    const body = await res.json();
+    return body.network.stations;
+}
+
+function formatStation(title, station) {
+    const isOpen = station.extra.renting && station.extra.returning;
+    return title + ' ℹ️\n' +
+        ' ▶️Ubicación: ' + station.extra.address + '\n' +
+        ' ▶️Estado: ' + (isOpen ? '✅' : '❌') + '\n' +
+        ' ▶️Huecos: ' + station.empty_slots + '\n' +
+        ' ▶️Bicis: ' + station.free_bikes + '\n';
+}
+
+async function sendStation(ctx, title, station) {
+    await ctx.reply(formatStation(title, station));
+    await ctx.replyWithChatAction('find_location');
+    await ctx.replyWithLocation(station.latitude, station.longitude);
+}
+
 app.command('start', (ctx) => {
-    ctx.replyWithChatAction('typing');
-    let nombre = ctx.from.first_name;
-    let usuario = ctx.from.username;
-    let reply = Emoji.emojify(':wave: ' + nombre + '\nSi quieres conocer tu estación de valenbisi más cercana, envíame tu localización.');
-    ctx.reply(reply);
-    console.log("[INFO] - /start command - " + usuario)
-});
-app.command('acerca_de', (ctx) => {
-    ctx.replyWithChatAction('typing');
-    ctx.reply(
-        'Bot no oficial de valenbisi\n' +
-        'Creado por @dansmachina'
-    )
+    console.log('[INFO] - /start command');
+    return ctx.reply('👋 ' + ctx.from.first_name +
+        '\nSi quieres conocer tu estación de valenbisi más cercana, envíame tu localización.');
 });
 
-// app.on('message', (ctx) => {
-//     ctx.replyWithChatAction('typing');
-//     let nombre = ctx.from.first_name;
-//     let usuario = ctx.from.username;
-//     ctx.reply(Emoji.emojify(':wave: ' + nombre + '\nSi quieres conocer tu estación de valenbisi más cercana, envíame tu localización.'));
-//     console.log("[INFO] - rendom text - " + usuario)
-// });
+app.command('acerca_de', (ctx) => ctx.reply(
+    'Bot no oficial de valenbisi\n' +
+    'Creado por @dansmachina'
+));
 
-app.hears('hola', (ctx) => ctx.reply('¡Hola!'));
-app.hears('Hola', (ctx) => ctx.reply('¡Hola!'));
+app.hears(/^hola$/i, (ctx) => ctx.reply('¡Hola!'));
 
-app.on('location', (ctx) => {
-    console.log("[INFO] - location received - " + ctx.from.username)
-    ctx.replyWithChatAction('typing');
-    let location = ctx.message.location;
-    console.log("[INFO] - location received - " + JSON.stringify(location));
-    let bikes = 'https://api.citybik.es/v2/networks/valenbisi?fields=stations';
-    GetJSON(bikes, function(error, response) {
-        let geolibresp = Geolib.findNearest(location, response.network.stations, 0);
-        let estacion = geolibresp;
-        let latitud = estacion.latitude;
-        let longitud = estacion.longitude;
-        let direccion = estacion.extra.address;
-        let huecos = estacion.empty_slots;
-        let bicis = estacion.free_bikes;
-        let estado = estacion.extra.status;
-        if (estado == 'OPEN') {
-            estado = Emoji.emojify(':white_check_mark:');
-        } else {
-            estado = Emoji.emojify(':x:');
-        }
-        ctx.reply(Emoji.emojify("La estación más cercana :information_source: \n" +
-            " :arrow_forward:Ubicación: " + direccion + "\n" +
-            " :arrow_forward:Estado: " + estado + "\n" +
-            " :arrow_forward:Huecos: " + huecos + "\n" +
-            " :arrow_forward:Bicis: " + bicis + "\n")).then(function() {
-            ctx.replyWithChatAction('find_location');
-            ctx.replyWithLocation(latitud, longitud).then(function() {
-                if (bicis == '0') {
-                    ctx.replyWithChatAction('typing');
-                    ctx.reply(Emoji.emojify('Vaya, parece que no quedan bicis :white_frowning_face:')).then(function() {
-                        let geolibresp2 = Geolib.findNearest(location, response.network.stations, 1);
-                        let key2 = geolibresp2.key;
-                        let estacion2 = response.network.stations[key2];
-                        let latitud2 = estacion2.latitude;
-                        let longitud2 = estacion2.longitude;
-                        let direccion2 = estacion2.extra.address;
-                        let huecos2 = estacion2.empty_slots;
-                        let bicis2 = estacion2.free_bikes;
-                        let estado2 = estacion2.extra.status;
-                        if (estado2 == 'OPEN') {
-                            estado2 = Emoji.emojify(':white_check_mark:');
-                        } else {
-                            estado2 = Emoji.emojify(':x:');
-                        }
-                        ctx.reply(Emoji.emojify("Aquí tienes otra estación cercana:\n" +
-                            " :arrow_forward:Ubicación: " + direccion2 + "\n" +
-                            " :arrow_forward:Estado: " + estado2 + "\n" +
-                            " :arrow_forward:Huecos: " + huecos2 + "\n" +
-                            " :arrow_forward:Bicis: " + bicis2 + "\n")).then(function() {
-                            ctx.replyWithChatAction('find_location');
-                            ctx.replyWithLocation(latitud2, longitud2)
-                        });
+app.on('location', async (ctx) => {
+    console.log('[INFO] - location received');
+    await ctx.replyWithChatAction('typing');
 
-                    });
-                } else if (huecos == '0') {
-                    ctx.replyWithChatAction('typing');
-                    ctx.reply(Emoji.emojify('Vaya, parece que no quedan huecos :white_frowning_face:')).then(function() {
-                        let geolibresp3 = Geolib.findNearest(location, response.network.stations, 1);
-                        let key3 = geolibresp3.key;
-                        let estacion3 = response.network.stations[key3];
-                        let latitud3 = estacion3.latitude;
-                        let longitud3 = estacion3.longitude;
-                        let direccion3 = estacion3.extra.address;
-                        let huecos3 = estacion3.empty_slots;
-                        let bicis3 = estacion3.free_bikes;
-                        let estado3 = estacion3.extra.status;
-                        if (estado == 'OPEN') {
-                            estado = Emoji.emojify(':white_check_mark:');
-                        } else {
-                            estado = Emoji.emojify(':x:');
-                        }
-                        ctx.reply(Emoji.emojify("Aquí tienes otra estación cercana:\n" +
-                            " :arrow_forward:Ubicación: " + direccion3 + "\n" +
-                            " :arrow_forward:Estado: " + estado3 + "\n" +
-                            " :arrow_forward:Huecos: " + huecos3 + "\n" +
-                            " :arrow_forward:Bicis: " + bicis3 + "\n")).then(function() {
-                            ctx.replyWithChatAction('find_location');
-                            ctx.replyWithLocation(latitud3, longitud3)
-                        });
-                    });
-                }
-            })
-        })
-    })
+    let stations;
+    try {
+        stations = await fetchStations();
+    } catch (err) {
+        console.log('[ERROR] - fetching stations - ', err);
+        return ctx.reply('Lo siento, no he podido obtener los datos de valenbisi. Inténtalo de nuevo en unos minutos.');
+    }
+
+    const { latitude, longitude } = ctx.message.location;
+    const sorted = Geolib.orderByDistance({ latitude, longitude }, stations);
+    const nearest = sorted[0];
+
+    await sendStation(ctx, 'La estación más cercana', nearest);
+
+    let alternative;
+    if (nearest.free_bikes === 0) {
+        await ctx.reply('Vaya, parece que no quedan bicis ☹️');
+        alternative = sorted.find((s) => s.free_bikes > 0 && s.extra.renting);
+    } else if (nearest.empty_slots === 0) {
+        await ctx.reply('Vaya, parece que no quedan huecos ☹️');
+        alternative = sorted.find((s) => s.empty_slots > 0 && s.extra.returning);
+    }
+
+    if (alternative) {
+        await sendStation(ctx, 'Aquí tienes otra estación cercana', alternative);
+    }
 });
 
 app.catch((err) => {
-    console.log('[ERROR] - ', err)
+    console.log('[ERROR] - ', err);
 });
 
-app.startPolling();
+app.launch();
+
+process.once('SIGINT', () => app.stop('SIGINT'));
+process.once('SIGTERM', () => app.stop('SIGTERM'));

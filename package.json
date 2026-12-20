@@ -5,7 +5,7 @@
   "main": "index.js",
   "author": {
     "name": "dansmachina",
-    "email": "hi@algope.com"
+    "email": "hi@dansmachina.com"
   },
   "scripts": {
     "start": "node index.js"
@@ -13,12 +13,14 @@
   "license": "GPL-3.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/algope/valenbisibot"
+    "url": "https://github.com/dansmachina/valenbisiBOT"
   },
   "dependencies": {
-    "geolib": "^3.3.3",
-    "get-json": "^1.0.1",
-    "node-emoji": "^1.11.0",
-    "telegraf": "^4.9.2"
-  }
+    "geolib": "^3.3.14",
+    "telegraf": "^4.16.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@12.30.1"
 }
