@@ -81,11 +81,9 @@ test('venue and directions link', () => {
         address: '🚲 2 bicis · 🅿️ 0 huecos',
     });
     const [[button]] = msg.directionsKeyboard(station).inline_keyboard;
-    assert.equal(button.url, `geo:${station.lat},${station.lon}?q=${station.lat},${station.lon}(Barcas%2C%2011)`);
-
-    const withParens = fixtureData().stations.find((s) => s.id === '17');
-    const url = msg.directionsKeyboard(withParens).inline_keyboard[0][0].url;
-    assert.match(url, /\(X%C3%A1tiva%20-%20Bail%C3%A9n%20%28Estaci%C3%B3n%20del%20Norte%29\)$/);
+    assert.equal(button.text, '🧭 Cómo llegar');
+    assert.equal(button.url,
+        `https://www.google.com/maps/dir/?api=1&destination=${station.lat}%2C${station.lon}&travelmode=walking`);
 });
 
 test('help and welcome only mention the location button in private chats', () => {

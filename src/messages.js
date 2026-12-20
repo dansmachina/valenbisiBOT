@@ -146,14 +146,11 @@ export function venue(station) {
     };
 }
 
-/** Experimental (design D7): Telegram may reject non-http(s) button URLs. */
+/** Walking directions in Google Maps (Telegram only accepts http(s)/tg URLs in buttons). */
 export function directionsKeyboard(station) {
-    // Parentheses delimit the label in geo: URIs, so they must be encoded too.
-    const label = encodeURIComponent(displayName(station)).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
-    return {
-        inline_keyboard: [[{
-            text: '🧭 Cómo llegar',
-            url: `geo:${station.lat},${station.lon}?q=${station.lat},${station.lon}(${label})`,
-        }]],
-    };
+    const url = new URL('https://www.google.com/maps/dir/');
+    url.searchParams.set('api', '1');
+    url.searchParams.set('destination', `${station.lat},${station.lon}`);
+    url.searchParams.set('travelmode', 'walking');
+    return { inline_keyboard: [[{ text: '🧭 Cómo llegar', url: url.href }]] };
 }

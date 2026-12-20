@@ -79,10 +79,12 @@ export function createBot(token, { getStations, botConfig } = {}) {
                 reply_markup: msg.directionsKeyboard(station),
             });
         } catch (err) {
-            if (!(err instanceof GrammyError && /BUTTON_URL_INVALID/i.test(err.description))) {
+            // Never leave the user without the pin: if Telegram rejects the
+            // request (e.g. the button), resend the venue on its own.
+            if (!(err instanceof GrammyError && err.error_code === 400)) {
                 throw err;
             }
-            console.log('[WARN] - directions button rejected by Telegram; sending venue without it');
+            console.log(`[WARN] - sendVenue rejected (${err.description}); retrying without buttons`);
             await ctx.replyWithVenue(v.latitude, v.longitude, v.title, v.address);
         }
     }

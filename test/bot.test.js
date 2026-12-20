@@ -96,7 +96,7 @@ test('full flow: location → choose → list → station pin', async () => {
     await bot.handleUpdate(press(pin.callback_data));
     assert.deepEqual(methods(), ['answerCallbackQuery', 'sendVenue']);
     assert.equal(calls[1].payload.title, 'Barcas, 11 · nº 40');
-    assert.match(calls[1].payload.reply_markup.inline_keyboard[0][0].url, /^geo:/);
+    assert.match(calls[1].payload.reply_markup.inline_keyboard[0][0].url, /^https:\/\/www\.google\.com\/maps\/dir\//);
 });
 
 test('venues are treated as locations', async () => {
@@ -107,9 +107,10 @@ test('venues are treated as locations', async () => {
     assert.equal(calls[0].payload.text, '📍 ¿Qué quieres hacer?');
 });
 
-test('rejected geo: button falls back to a venue without buttons', async (t) => {
+test('a venue rejected by Telegram is resent without buttons', async (t) => {
     t.mock.method(console, 'log', () => {});
-    failures.sendVenue = { error_code: 400, description: 'Bad Request: BUTTON_URL_INVALID' };
+    // The real error Telegram returned for the earlier geo: link
+    failures.sendVenue = { error_code: 400, description: "Bad Request: inline keyboard button URL 'geo:1,2' is invalid: Wrong port number specified in the URL" };
     await makeBot().handleUpdate(press('s:40'));
     assert.deepEqual(methods(), ['answerCallbackQuery', 'sendVenue', 'sendVenue']);
     assert.equal(calls[2].payload.reply_markup, undefined);
